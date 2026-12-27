@@ -1,0 +1,23 @@
+const { main, sleep } = require('../rec.js');
+main('intro', async (r) => {
+  await r.js('__o.card("VariableExplorer.jl", "A variable explorer for the Julia REPL")'); await sleep(700);
+  await r.film(); await r.card('VariableExplorer.jl', 'A variable explorer for the Julia REPL', 1500);
+  await r.say('See every variable in your session', 'The list follows the REPL.', 100);
+  await r.repl('x = cumsum(randn(10_000));', { settle: 300 }); await r.wait('__f.variable("x")');
+  await r.say('Open it, and summarize it', '', 0);
+  await r.open('x'); await r.btn('Summary', { after: 200 }); await r.wait('__f.q(".summary svg")'); await sleep(1200); await r.closeAll();
+  await r.say('Edit values in place', 'The array in Julia changes too.', 0);
+  await r.open('A'); await r.dbl('__f.cell(1, "c2")', { after: 250 }); await r.key('a', { modifiers: 2, after: 100 }); await r.type('99.5'); await sleep(200); await r.key('Enter', { after: 600 });
+  await r.repl('A[2, 3]', { settle: 1300 }); await r.shot('edited'); await r.closeAll();
+  await r.say('Sort and filter tables', '', 0);
+  await r.open('sales'); await r.click('__f.head("col:revenue")', { after: 300 }); await r.loaded(); await r.click('__f.head("col:revenue")', { after: 300 }); await r.loaded();
+  await r.click('__f.filter("col:product").querySelector("input")', { after: 50 }); await r.type('giz'); await sleep(900); await r.loaded(); await sleep(300);
+  await r.say('Summarize them in pivot tables', '', 0);
+  await r.btn('Pivot', { after: 200 }); await r.wait('__f.field("region")');
+  await r.dnd('__f.field("region")', '__f.area("rows")', 'region');
+  await r.dnd('__f.field("revenue")', '__f.area("values")', 'revenue'); await sleep(300); await r.closeAll();
+  await r.say('View images, plots, models and more', '', 0);
+  await r.open('mandelbrot'); await sleep(300); await r.closeAll();
+  await r.open('solution'); await r.btn('Plot', { after: 100 }); await r.wait('__f.q("img")'); await sleep(1400);
+  await r.js('__o.card("VariableExplorer.jl", "using VariableExplorer\\nvariable_explorer()")'); await sleep(2600);
+}, 0.3);

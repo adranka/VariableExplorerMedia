@@ -1,0 +1,26 @@
+const { main, sleep } = require('../rec.js');
+const END = '__o.card("VariableExplorer.jl", "using VariableExplorer\\nvariable_explorer()")';
+main('debugging', async (r) => {
+  const card = ['Debugging', 'with Infiltrator.jl'];
+  await r.js(`__o.card(...${JSON.stringify(card)})`); await sleep(700); await r.film(); await r.card(...card, 2200);
+  await r.say('A function returns NaN. Why?', 'It should add up the revenue of these orders.');
+  await r.repl('include("shop.jl");', { settle: 600 });
+  await r.say('Stop where it goes wrong', '@infiltrate pauses the function, here only if the total is NaN.');
+  await r.js(`__o.code(${JSON.stringify(require('fs').readFileSync(r.work + '/files/shop.jl', 'utf8').trim())}, '@infiltrate')`); await sleep(3400); await r.js('__o.code(null)');
+  await r.js('__o.mode("infil> ")'); await r.repl('revenue(orders)', { settle: 300 }); await r.wait('scopes.locals'); await sleep(500);
+  await r.say('The local variables', 'While the function is paused, the list shows what it sees at that line.');
+  await r.move('document.getElementById("scopes")'); await sleep(1500);
+  await r.say('Look inside them', 'total is NaN. Is it in the amounts?');
+  await r.open('amounts'); await r.btn('Summary'); await r.wait('__f.q(".summary table")'); await sleep(500);
+  await r.move('[...activeTab().body.querySelectorAll(".summary tr")].find((t) => /NaN/.test(t.textContent))'); await sleep(1700); await r.closeAll();
+  await r.say('Find the row', 'One value is NaN. Sort the table by price to see which order it is.');
+  await r.open('sold'); await r.click('__f.head("col:price")', { after: 500 }); await r.loaded(); await r.click('__f.head("col:price")', { after: 900 }); await r.loaded(); await sleep(700);
+  await r.shot('sorted');
+  await r.say('Try a fix at the infil> prompt', 'New variables show up in the list too.');
+  await r.repl('ok = filter(:price => isfinite, sold);', { settle: 600 }); await r.repl('sum(ok.units .* ok.price)', { settle: 1500 });
+  await r.say('Go on', '@continue resumes the function, and the list goes back to Main.');
+  await r.js('__o.mode("julia> ")'); await r.repl('@continue', { settle: 300 }); await r.wait('!scopes.locals'); await sleep(1300);
+  await r.shot('end');
+  await r.say('Also in VS Code', 'Call variable_explorer() in the debug console when stopped at a breakpoint.'); await sleep(1800);
+  await r.js(END); await sleep(2800);
+});

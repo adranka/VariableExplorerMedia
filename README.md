@@ -14,3 +14,5 @@ explorer for the Julia REPL. They are kept here so that the package itself stays
 | [layouts.mp4](layouts.mp4) | Moving the list of variables, and arranging tabs and panes |
 
 The documentation of the package links to these files, so keep their names.
+
+The scripts that record them are in [recording](recording/README.md).
